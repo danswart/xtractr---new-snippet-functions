@@ -1,0 +1,428 @@
+---
+title: "Using htmlhelpers with Quarto and R Markdown"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Using htmlhelpers with Quarto and R Markdown}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>",
+  eval = FALSE  # Set to FALSE since these are examples
+)
+```
+
+```{r setup}
+library(htmlhelpers)
+```
+
+## Introduction
+
+The `htmlhelpers` package makes it easy to embed media files (videos, images, PDFs) into your Quarto documents, R Markdown files, and Shiny apps without writing HTML code manually.
+
+## Quick Start
+
+### Basic Usage in Quarto/R Markdown
+
+The most common pattern is inline rendering within a code chunk:
+
+````markdown
+```{r}`r ''`
+html4video("media/demo.mp4", width = "80%")
+```
+````
+
+This directly embeds the video into your document. The same pattern works for all media types:
+
+```{r}
+html4image("images/plot.png", alt = "My plot")
+html4pdf("documents/report.pdf", height = "600px")
+```
+
+## Common Usage Patterns
+
+### 1. Inline Rendering (Most Common)
+
+This is the standard way to embed media in your documents:
+
+````markdown
+```{r}`r ''`
+# Video with default settings
+html4video("media/presentation.mp4")
+
+# Image with custom width
+html4image("figures/diagram.png", 
+           alt = "Process diagram",
+           width = "100%")
+
+# PDF with specific dimensions
+html4pdf("slides/deck.pdf", 
+         width = "900px", 
+         height = "600px")
+```
+````
+
+### 2. Copy-Paste Method for Raw HTML Blocks
+
+Sometimes you need the exact HTML code, especially in Quarto when you want to use raw HTML blocks:
+
+````markdown
+```{r}`r ''`
+# Generate the HTML code
+html4video("media/demo.mp4", width = "80%", copy_paste = TRUE)
+```
+````
+
+This prints HTML code that you can copy and paste into a raw HTML block:
+
+````markdown
+```{=html}
+<div style="text-align:center;">
+  <video controls style="width:80%">
+    <source src="media/demo.mp4" type="video/mp4">
+    Your browser does not support the video tag.
+  </video>
+</div>
+```
+````
+
+### 3. Generating Multiple Items in Loops
+
+When you have multiple files to display:
+
+````markdown
+```{r results='asis'}`r ''`
+# Display all videos in a folder
+video_files <- list.files("media", pattern = "\\.mp4$", full.names = TRUE)
+
+for (video in video_files) {
+  print(html4video(video, width = "50%"))
+  cat("\n\n")  # Add spacing between videos
+}
+```
+````
+
+Or create an image gallery:
+
+````markdown
+```{r results='asis'}`r ''`
+# Create a grid of images
+image_files <- list.files("images", pattern = "\\.png$", full.names = TRUE)
+
+for (img in image_files) {
+  print(html4image(img, 
+                   alt = basename(img),
+                   width = "200px",
+                   style = "display:inline-block;margin:10px"))
+}
+```
+````
+
+### 4. Conditional Display
+
+Show media based on conditions:
+
+````markdown
+```{r}`r ''`
+# Only show video if results are significant
+if (p_value < 0.05) {
+  html4video("media/significant_results.mp4", width = "90%")
+} else {
+  html4image("images/try_again.gif", alt = "Not significant")
+}
+```
+````
+
+### 5. With Custom CSS Styling
+
+First, add CSS to your document:
+
+````markdown
+---
+format:
+  html:
+    css: styles.css
+---
+````
+
+Then use the `class` and `id` parameters:
+
+````markdown
+```{r}`r ''`
+html4image("images/hero.jpg", 
+           alt = "Hero image",
+           class = "hero-image", 
+           id = "main-hero")
+
+html4video("media/background.mp4",
+           class = "bg-video",
+           id = "video-bg",
+           autoplay = TRUE,
+           muted = TRUE,
+           loop = TRUE)
+```
+````
+
+## Quarto-Specific Features
+
+### Tabsets
+
+Create tabbed content with different media types:
+
+````markdown
+::: {.panel-tabset}
+
+## Video Demo
+```{r}`r ''`
+html4video("media/demo.mp4", width = "100%")
+```
+
+## Slides
+```{r}`r ''`
+html4pdf("slides/presentation.pdf", height = "500px")
+```
+
+## Screenshots
+```{r}`r ''`
+html4image("images/screenshot.png", 
+           alt = "Application screenshot",
+           width = "100%")
+```
+
+:::
+````
+
+### Column Layouts
+
+Display media side-by-side:
+
+````markdown
+:::: {.columns}
+
+::: {.column width="50%"}
+### Before
+```{r}`r ''`
+html4image("images/before.png", 
+           alt = "Before treatment",
+           width = "100%")
+```
+:::
+
+::: {.column width="50%"}
+### After
+```{r}`r ''`
+html4image("images/after.png", 
+           alt = "After treatment",
+           width = "100%")
+```
+:::
+
+::::
+````
+
+### Callout Blocks with Media
+
+````markdown
+::: {.callout-tip}
+## Video Tutorial
+
+Watch this short tutorial to learn more:
+
+```{r}`r ''`
+html4video("tutorials/quick_start.mp4", width = "100%")
+```
+:::
+````
+
+## RevealJS Presentations
+
+### Slide with Background Video
+
+````markdown
+## Title Slide {background-video="media/background.mp4"}
+
+Content appears over the video
+````
+
+Or embed within slide content:
+
+````markdown
+## Results
+
+```{r}`r ''`
+html4video("media/results.mp4", 
+           width = "80%",
+           autoplay = TRUE,
+           muted = TRUE)
+```
+````
+
+### Image Fragments
+
+For RevealJS presentations with animations:
+
+````markdown
+## Key Findings
+
+::: {.fragment}
+```{r}`r ''`
+html4image("figures/finding1.png", 
+           alt = "First finding",
+           width = "70%")
+```
+:::
+
+::: {.fragment}
+```{r}`r ''`
+html4image("figures/finding2.png", 
+           alt = "Second finding",
+           width = "70%")
+```
+:::
+````
+
+## Advanced Examples
+
+### Creating a Video Gallery
+
+```{r}
+create_video_gallery <- function(video_dir, width = "300px") {
+  videos <- list.files(video_dir, pattern = "\\.(mp4|mov|webm)$", 
+                      full.names = TRUE)
+  
+  cat('<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:20px;">\n')
+  
+  for (video in videos) {
+    html_code <- html4video(video, 
+                            width = width,
+                            controls = TRUE,
+                            copy_paste = FALSE)
+    print(html_code)
+  }
+  
+  cat('</div>\n')
+}
+```
+
+### Responsive Image with Caption
+
+```{r}
+figure_with_caption <- function(image_path, caption_text, fig_num = NULL) {
+  full_caption <- if (!is.null(fig_num)) {
+    paste0("Figure ", fig_num, ": ", caption_text)
+  } else {
+    caption_text
+  }
+  
+  html4image(image_path,
+             alt = caption_text,
+             caption = full_caption,
+             width = "100%",
+             class = "figure-responsive")
+}
+
+# Usage
+figure_with_caption("results/plot.png", 
+                   "Correlation between variables X and Y",
+                   fig_num = 1)
+```
+
+### PDF Viewer with Download Button
+
+```{r}
+pdf_with_download <- function(pdf_path, height = "600px") {
+  # Display the PDF
+  print(html4pdf(pdf_path, height = height))
+  
+  # Add download button
+  cat(sprintf(
+    '<div style="text-align:center;margin-top:10px;">
+       <a href="%s" download class="btn btn-primary">
+         Download PDF
+       </a>
+     </div>',
+    pdf_path
+  ))
+}
+```
+
+## File Organization
+
+### Recommended Project Structure
+
+```
+my_project/
+├── index.qmd
+├── analysis.qmd
+├── media/              # Videos
+│   ├── intro.mp4
+│   ├── demo.mov
+│   └── results.webm
+├── images/            # Images
+│   ├── logo.png
+│   ├── plots/
+│   └── figures/
+├── documents/         # PDFs
+│   ├── report.pdf
+│   └── appendix.pdf
+└── styles.css         # Custom styling
+```
+
+### Path Tips
+
+- Use relative paths: `"media/video.mp4"` not `"/Users/name/project/media/video.mp4"`
+- Use forward slashes even on Windows: `"media/video.mp4"` not `"media\\video.mp4"`
+- Use here::here() for complex projects: `html4video(here::here("media", "video.mp4"))`
+
+## Troubleshooting
+
+### Common Issues and Solutions
+
+**Media not displaying:**
+- Check file path with `file.exists("path/to/file.mp4")`
+- Ensure file extension is lowercase
+- Check browser console for errors
+
+**Videos not autoplaying:**
+- Most browsers require `muted = TRUE` for autoplay
+- Some browsers block autoplay entirely
+
+**PDFs not showing:**
+- Some browsers block local PDF display
+- Try `method = "object"` instead of default iframe
+- Consider hosting PDFs online
+
+**Large file sizes:**
+- Compress videos using tools like HandBrake
+- Optimize images before embedding
+- Consider streaming from external services
+
+## Performance Tips
+
+1. **Lazy Loading**: For pages with many images:
+   ```{r}
+   html4image("image.jpg", 
+              alt = "Description",
+              style = "loading:lazy")
+   ```
+
+2. **Video Optimization**: 
+   - Use MP4 with H.264 codec for best compatibility
+   - Keep videos under 10MB when possible
+   - Consider poster frames for videos
+
+3. **Responsive Images**: Always specify alt text and use relative widths:
+   ```{r}
+   html4image("image.png", 
+              alt = "Meaningful description",
+              width = "100%")
+   ```
+
+## See Also
+
+- [Quarto documentation](https://quarto.org)
+- [R Markdown documentation](https://rmarkdown.rstudio.com)
+- Package functions: `?html4video`, `?html4image`, `?html4pdf`

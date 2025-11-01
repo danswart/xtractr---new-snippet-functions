@@ -1,0 +1,54 @@
+---
+title: "Test New htmlhelpers Package"
+format: html
+---
+
+## Quarto
+
+Quarto enables you to weave together content and executable code into a finished document. To learn more about Quarto see <https://quarto.org>.
+
+## Running Code
+
+When you click the **Render** button a document will be generated that includes both content and the output of embedded code. You can embed code like this:
+
+```{r}
+#| echo: false
+#| warning: false
+
+ 
+library(htmlhelpers)
+
+html4video("sample.mp4", width = "100%", copy_paste = FALSE)
+```
+
+You can add options to executable code like this 
+
+```{r}
+#| echo: false
+#| warning: false
+
+html4image("sample.gif", copy_paste = TRUE)
+```
+
+<div style="text-align:center;"><img src="sample.gif" alt="" style=""></div> 
+
+
+```{r}
+#| echo: false
+#| warning: true
+
+sample_video <- system.file("extdata", "media", "sample.mp4", 
+                           package = "htmlhelpers")
+
+
+sample_video  # Should now show a full path!
+
+
+
+html4video(sample_video, width = "70%", copy_paste = FALSE)
+
+```
+
+
+<div style="text-align:center;"> <video controls controlsList="nodownload" style="width:70%"> <source src="/Library/Frameworks/R.framework/Versions/4.4-x86_64/Resources/library/htmlhelpers/extdata/media/sample.mp4" type="video/mp4"> Your browser does not support the video tag. </video> </div> 
+

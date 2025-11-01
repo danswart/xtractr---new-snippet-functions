@@ -1,0 +1,105 @@
+---
+title: "HTML Document with Video and GIF"
+format: 
+  html:
+    theme: default
+    toc: true
+    toc-depth: 2
+resources:
+  - media/FINAL-dms-6m-1-grows-enuf-1-not.mp4
+  - media/chicken-loves-boy.gif
+---
+
+```{r setup}
+#| echo: false
+library(htmltools)
+
+# mp4 video function
+mp42html <- function(mp4_path,
+                     width = "70%",
+                     height = NULL,
+                     autoplay = FALSE,
+                     loop = FALSE,
+                     muted = FALSE,
+                     controls = TRUE,
+                     nodownload = TRUE) {
+  file_name <- mp4_path
+  attrs <- c(
+    if (controls) "controls",
+    if (autoplay) "autoplay",
+    if (loop) "loop",
+    if (muted) "muted",
+    if (nodownload) 'controlsList="nodownload"'
+  )
+  style <- paste0("width:", width,
+                  if (!is.null(height)) paste0(";height:", height))
+  html_code <- paste0(
+    '<div style="text-align:center;">',
+    '<video ', paste(attrs, collapse=" "), ' style="', style, '">',
+    '<source src="', file_name, '" type="video/mp4">',
+    'Your browser does not support the video tag.',
+    '</video>',
+    '</div>'
+  )
+  HTML(html_code)
+}
+
+# GIF function
+gif2html <- function(gif_path,
+                     width = "50%",
+                     height = NULL,
+                     alt = "animated GIF",
+                     copy_paste = FALSE) {
+  style <- paste0("width:", width,
+                  if (!is.null(height)) paste0(";height:", height))
+  html_code <- paste0(
+    '<div style="text-align:center;">',
+    '<img src="', gif_path, '" alt="', alt, '" style="', style, ';">',
+    '</div>'
+  )
+  if (copy_paste) {
+    cat(html_code, "\n")
+  } else {
+    HTML(html_code)
+  }
+}
+```
+
+## Introduction
+
+This is a regular HTML document created with Quarto.  
+We'll embed a **video** and a **GIF** in the sections below.
+
+## Video Section
+
+Here's an MP4 video, sized to 70% of the container:
+
+```{r video-section}
+#| echo: false
+mp42html("media/FINAL-dms-6m-1-grows-enuf-1-not.mp4", width = "100%")
+```
+
+The video above has standard HTML5 video controls. You can:
+- Click the play/pause button
+- Use the spacebar when the video is focused (click on it first)
+- Adjust volume and seek through the timeline
+
+## GIF Section
+
+```{r gif-section}
+#| echo: false
+gif2html("media/chicken-loves-boy.gif", width = "70%")
+```
+
+This animated GIF displays automatically and loops continuously.
+
+## Additional Notes
+
+In a regular HTML document, videos work with standard HTML5 controls:
+
+- **Spacebar**: Play/pause (when video has focus)
+- **Arrow keys**: Skip forward/backward (when video has focus)
+- **M**: Mute/unmute (when video has focus)
+- **F**: Fullscreen (when video has focus)
+
+To use these keyboard shortcuts, first click on the video to give it focus, then use the keys.
